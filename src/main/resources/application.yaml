@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: cdr-processor
+  datasource:
+    url: jdbc:postgresql://localhost:5433/cdr
+    username: cdr
+    password: cdr
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      repositories:
+        enabled: false
+  kafka:
+    bootstrap-servers: localhost:29093
+    consumer:
+      group-id: cdr-processor
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        "spring.deserializer.value.delegate.class": org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        "spring.json.trusted.packages": "ru.example.cdr.*"
+        "spring.json.value.default.type": ru.example.cdr.kafka.CdrEvent
+        "spring.json.use.type.headers": false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+    listener:
+      concurrency: 3
+      ack-mode: record
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  billing:
+    overdraft-limit-minor: 5000
+  generator:
+    enabled: false
+    interval-ms: 2000
+    subscribers: ["79001112233", "79002223344", "79003334455"]
