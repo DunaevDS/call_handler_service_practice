@@ -10,7 +10,12 @@ import ru.example.cdr.persistence.BillingWriteRepository;
 
 import java.util.UUID;
 
-/** Асинхронно сохраняет обработанные звонки и операции по счетам в базе данных. */
+/**
+ * Асинхронно сохраняет обработанные звонки и операции по счетам в базе данных.
+ * Запись в PostgreSQL вынесена из горячего пути (списание уже прошло в Redis), чтобы
+ * consumer не ждал БД; повторные попытки и идемпотентность реализованы на уровне SQL (ON CONFLICT),
+ * а порядок применения баланса защищён seq_no.
+ */
 @Service
 public class BillingReplicationService {
 

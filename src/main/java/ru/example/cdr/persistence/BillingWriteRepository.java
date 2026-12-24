@@ -52,7 +52,11 @@ public class BillingWriteRepository {
                 """, subscriberId);
     }
 
-    /** Создаёт счёт или обновляет его баланс по операции с более новым порядковым номером. */
+    /**
+     * Создаёт счёт или обновляет его баланс по операции с более новым порядковым номером.
+     * Условие last_seq < EXCLUDED.last_seq не даёт опоздавшей асинхронной записи
+     * откатить баланс к более старому значению.
+     */
     public void syncAccountBalance(String subscriberId, long balanceMinor, long sequence) {
         jdbc.update("""
                 INSERT INTO account (subscriber_id, balance_minor, last_seq, created_at, updated_at)

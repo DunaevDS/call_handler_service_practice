@@ -6,7 +6,11 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.UUID;
 
-/** Хранит в Redis отметки о завершённой обработке событий звонков. */
+/**
+ * Хранит в Redis отметки о завершённой обработке событий звонков.
+ * Отметка — только оптимизация (быстрый пропуск дубля); корректность обеспечивает
+ * атомарный журнал результата в RedisBalanceStore, поэтому TTL 24 ч допустим.
+ */
 @Component
 public class EventDeduplicator {
 

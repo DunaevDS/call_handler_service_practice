@@ -43,7 +43,11 @@ public class CdrProcessingService {
         this.replication = replication;
     }
 
-    /** Проверяет событие, пропускает события с отметкой об обработке и отмечает завершение. */
+    /**
+     * Проверяет событие, пропускает события с отметкой об обработке и отмечает завершение.
+     * Kafka даёт at-least-once, поэтому защита от повторного списания строится на
+     * сохранённом результате в Redis (findCharge/charge), а отметка done — лишь ускоряет пропуск дублей.
+     */
     public void process(CdrEvent event) {
         var violations = validator.validate(event);
         if (!violations.isEmpty()) {

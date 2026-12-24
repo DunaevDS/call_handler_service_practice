@@ -15,7 +15,12 @@ import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
 import ru.example.cdr.kafka.KafkaTopics;
 
-/** Настраивает топики Kafka, обработку ошибок слушателя и сериализацию сообщений. */
+/**
+ * Настраивает топики Kafka, обработку ошибок слушателя и сериализацию сообщений.
+ * JSON без type headers (принимаем сообщения от любых продюсеров); после ретраев
+ * сообщение уходит в DLT с исходными байтами, чтобы ошибку можно было разобрать вручную;
+ * партиционирование по ключу subscriberId сохраняет порядок событий одного абонента.
+ */
 @Configuration(proxyBeanMethods = false)
 public class KafkaConfig {
 

@@ -41,6 +41,8 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Сквозной тест: Kafka -> расчёт -> PostgreSQL (Flyway/JPA) -> Redis -> REST/Actuator.
+ * Реальные PostgreSQL/Redis/Kafka в Testcontainers вместо моков, чтобы проверять Lua-скрипт,
+ * ON CONFLICT и сериализацию Kafka; disabledWithoutDocker пропускает тест без Docker локально.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers(disabledWithoutDocker = true)

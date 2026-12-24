@@ -15,7 +15,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Хранит балансы и результаты списаний в Redis; применяет списания и пополнения. */
+/**
+ * Хранит балансы и результаты списаний в Redis; применяет списания и пополнения.
+ * Баланс — в Redis, а не в PostgreSQL, ради низкой задержки real-time списаний;
+ * проверка overdraft, списание и запись результата объединены в один Lua-скрипт,
+ * чтобы исключить гонку между чтением и изменением баланса.
+ */
 @Component
 public class RedisBalanceStore {
 
